@@ -1,0 +1,28 @@
+Oi Ótavio montei isso aqui visando ajudar:
+adicionei dentro do sensor BME280 já uma interligação com o MPU6050, se voce quiser usar eles juntos usa o MAIN.PY dessa pasta, caso queira somente o MPU6050 ele está dentro do main.py dentro da pasta do acelerômetro e giroscópio ok.
+
+Esquema de Ligação (Hardware)
+Para o módulo de 6 pinos (Roxo), ignore os pinos de SPI se for usar I2C. A ligação no ESP32 deve ser:
+
+VCC: 3.3V do ESP32.
+
+GND: GND do ESP32.
+
+SCL: GPIO 22 (Junto com o SCL do MPU6050).
+
+SDA: GPIO 21 (Junto com o SDA do MPU6050).
+
+CSB: Ligue no 3.3V (Isso força o modo I2C).
+
+SDO: Ligue no GND (Isso fixa o endereço em 0x76).
+
+--------------------------------------------------------------------
+
+Se você olhar no MAIN.PY atentamente para o bloco while True, verá que eu chamo tanto o imu.get_values() (do MPU6050) quanto o clima.read_data() (do BME280). Os dados de ambos os sensores são "fundidos" na mesma variável linha, que é salva no MicroSD.
+
+1. O Barramento Compartilhado (I2C)
+O ESP32 usa os pinos 21 (SDA) e 22 (SCL) como uma "estrada" comum.
+
+O código envia um sinal para o endereço 0x68 -> O MPU6050 responde com aceleração e giro.
+
+O código envia um sinal para o endereço 0x76 -> O BME280 responde com temperatura, pressão e umidade.
